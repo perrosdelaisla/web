@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Abrir mi guía · Perros de la Isla</title>
+<title>Abrir mi guía interactiva · Perros de la Isla</title>
 <meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
 <link rel="stylesheet" href="guia.css">
 <style>
@@ -14,11 +14,11 @@ h2:focus-visible{outline:0}
 .av{min-height:1.5em;font-weight:600;color:#A31214}
 .en{min-height:44px;margin-top:10px;padding:0;border:0;background:none;font-weight:600;text-decoration:underline;text-underline-offset:3px}
 </style></head><body>
-<main><div class="p" id="z"><img id="logo" src="logo.png" alt="Perros de la Isla"><div id="c" aria-live="polite"><h2>Abriendo tu guía…</h2></div></div></main>
+<main><div class="p" id="z"><img id="logo" src="logo.png" alt="Perros de la Isla"><div id="c" aria-live="polite"><h2>Abriendo tu guía interactiva…</h2></div></div></main>
 <script>
 (() => {
     const API = window.PDLI_GUIAS_API || 'https://sydzfwwiruxqaxojymdz.supabase.co/functions/v1/guias-acceso';
-    const WA = 'https://wa.me/34622922173?text=' + encodeURIComponent('Hola, he comprado una guía y no consigo abrirla');
+    const WA = 'https://wa.me/34622922173?text=' + encodeURIComponent('Hola, he comprado una guía interactiva y no consigo abrirla');
     const c = document.getElementById('c'), p = new URLSearchParams(location.search).get('p') || '', K = 'pdli-guia-' + p;
     let mem = null; // por si el navegador no deja guardar
     const lee = () => { try { return localStorage.getItem(K) || mem; } catch (_e) { return mem; } };
@@ -38,11 +38,11 @@ h2:focus-visible{outline:0}
         document.open(); document.write(r.html); document.close();
     }
     function primera(r) {
-        pinta(`<h2>Tu guía está lista</h2><p><b>${esc(r.titulo)}</b></p><p>Al abrirla, queda habilitada en este aparato y la próxima vez entrarás directamente.</p><p>Si después quieres verla también en otro, abre ahí el mismo enlace: te mandaremos un código a tu correo.</p><p class="av" role="status"></p><button class="b">Abrir mi guía</button>${ayuda}`);
+        pinta(`<h2>Tu guía interactiva está lista</h2><p><b>${esc(r.titulo)}</b></p><p>Al abrirla, queda habilitada en este aparato y la próxima vez entrarás directamente.</p><p>Si después quieres verla también en otro, abre ahí el mismo enlace: te mandaremos un código a tu correo.</p><p class="av" role="status"></p><button class="b">Abrir mi guía interactiva</button>${ayuda}`);
         const b = c.querySelector('.b'); b.onclick = con(b, async () => { const x = await pide('activar'); if (x.t) { pon(x.t); return abre(); } muestra(x); });
     }
     function codigo(r) {
-        pinta(`<h2>¿Eres tú?</h2><p><b>${esc(r.titulo)}</b></p><p>Esta guía es personal y ya está abierta en otro aparato. Para abrirla también aquí, te mandamos un código al correo de la compra: <b>${esc(r.correo)}</b></p><p class="av" role="status"></p><button class="b">Enviarme el código</button>${ayuda}`);
+        pinta(`<h2>¿Eres tú?</h2><p><b>${esc(r.titulo)}</b></p><p>Esta guía interactiva es personal y ya está abierta en otro aparato. Para abrirla también aquí, te mandamos un código al correo de la compra: <b>${esc(r.correo)}</b></p><p class="av" role="status"></p><button class="b">Enviarme el código</button>${ayuda}`);
         const b = c.querySelector('.b'); b.onclick = con(b, async () => {
             const x = await pide('codigo');
             if (x.estado === 'ok' || x.estado === 'espera') return escribe(r);
@@ -50,7 +50,7 @@ h2:focus-visible{outline:0}
         });
     }
     function escribe(r) {
-        pinta(`<h2>Escribe tu código</h2><p>Te lo hemos mandado a <b>${esc(r.correo)}</b>. Puede tardar un minuto; mira también en la carpeta de spam.</p><form><label for="n">Código de seis cifras</label><input class="n" id="n" inputmode="numeric" autocomplete="one-time-code" maxlength="7" required><p class="av" role="status"></p><button class="b">Abrir mi guía</button></form><button class="en">Enviar otro código</button>${ayuda}`);
+        pinta(`<h2>Escribe tu código</h2><p>Te lo hemos mandado a <b>${esc(r.correo)}</b>. Puede tardar un minuto; mira también en la carpeta de spam.</p><form><label for="n">Código de seis cifras</label><input class="n" id="n" inputmode="numeric" autocomplete="one-time-code" maxlength="7" required><p class="av" role="status"></p><button class="b">Abrir mi guía interactiva</button></form><button class="en">Enviar otro código</button>${ayuda}`);
         const f = c.querySelector('form'), b = f.querySelector('.b'), o = c.querySelector('.en'); f.n.focus();
         f.onsubmit = con(b, async () => {
             const x = await pide('entrar', { c: f.n.value });
@@ -67,15 +67,15 @@ h2:focus-visible{outline:0}
         if (r.estado === 'dentro') return abre();
         if (r.estado === 'primera') return primera(r);
         if (r.estado === 'codigo') return codigo(r);
-        if (r.estado === 'anulado') return pinta(`<h2>Esta compra se devolvió</h2><p>Por eso la guía ya no se puede abrir.</p>${ayuda}`);
+        if (r.estado === 'anulado') return pinta(`<h2>Esta compra se devolvió</h2><p>Por eso la guía interactiva ya no se puede abrir.</p>${ayuda}`);
         perdido('No encontramos esta compra', 'Puede que el enlace esté incompleto. Escribe tu correo y te mandamos el tuyo.');
     }
     // Recién comprada, la tienda puede tardar unos segundos en avisarnos: se espera antes de decir que no existe.
     async function mira() {
         try {
-            if (!p) return perdido('Recupera tu guía', 'Escribe el correo con el que la compraste y te mandamos tu enlace.');
+            if (!p) return perdido('Recupera tu guía interactiva', 'Escribe el correo con el que la compraste y te mandamos tu enlace.');
             let r = await pide('mirar');
-            for (let i = 0; r.estado === 'no_existe' && i < 8; i++) { if (!i) pinta('<h2>Preparando tu guía…</h2><p>Si acabas de comprarla, tarda unos segundos.</p>'); await new Promise((s) => setTimeout(s, window.PDLI_ESPERA || 3000)); r = await pide('mirar'); }
+            for (let i = 0; r.estado === 'no_existe' && i < 8; i++) { if (!i) pinta('<h2>Preparando tu guía interactiva…</h2><p>Si acabas de comprarla, tarda unos segundos.</p>'); await new Promise((s) => setTimeout(s, window.PDLI_ESPERA || 3000)); r = await pide('mirar'); }
             await muestra(r);
         } catch (_e) { falla(); }
     }
