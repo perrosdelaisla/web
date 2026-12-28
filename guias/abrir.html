@@ -12,7 +12,7 @@ input.n{text-align:center;font-size:30px;font-weight:700;letter-spacing:8px}
 h2:focus-visible{outline:0}
 .p a{color:var(--rojo)}
 .av{min-height:1.5em;font-weight:600;color:#A31214}
-.en{min-height:44px;margin-top:10px;padding:0;border:0;background:none;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.en{min-height:44px;margin-top:10px;padding:0;color:inherit;font-family:inherit;font-size:inherit;border:0;background:none;font-weight:600;text-decoration:underline;text-underline-offset:3px}
 </style></head><body>
 <main><div class="p" id="z"><img id="logo" src="logo.png" alt="Perros de la Isla"><div id="c" aria-live="polite"><h2>Abriendo tu guía interactiva…</h2></div></div></main>
 <script>
@@ -20,13 +20,17 @@ h2:focus-visible{outline:0}
     const API = window.PDLI_GUIAS_API || 'https://sydzfwwiruxqaxojymdz.supabase.co/functions/v1/guias-acceso';
     const c = document.getElementById('c'), p = new URLSearchParams(location.search).get('p') || '', K = 'pdli-guia-' + p;
     const CORREO = 'clasesperrosdelaisla@gmail.com';
-    const AYUDA = `mailto:${CORREO}?subject=${encodeURIComponent('No consigo abrir mi guía interactiva')}&body=${encodeURIComponent(`Hola:\n\nHe comprado una guía interactiva y no consigo abrirla.\n\nCorreo con el que la compré: \nReferencia: ${p || 'sin enlace'}\n`)}`;
+    const ASUNTO = encodeURIComponent('No consigo abrir mi guía interactiva'), TEXTO = encodeURIComponent(`Hola:\n\nHe comprado una guía interactiva y no consigo abrirla.\n\nCorreo con el que la compré: \nReferencia: ${p || 'sin enlace'}\n`);
+    // en un ordenador sin programa de correo, un enlace mailto no lleva a ningún sitio útil: ahí se copia la dirección o se abre Gmail
+    const MOVIL = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (/Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
     let mem = null; // por si el navegador no deja guardar
     const lee = () => { try { return localStorage.getItem(K) || mem; } catch (_e) { return mem; } };
     const pon = (t) => { mem = t; try { localStorage.setItem(K, t); } catch (_e) { /* vale para esta visita */ } };
     const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (x) => `&#${x.charCodeAt(0)};`);
     const pide = async (a, x = {}) => { const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ a, p, t: lee() || '', ...x }) }); if (r.status >= 500) throw new Error(r.status); return r.json(); };
-    const ayuda = `<p class="sub">¿No consigues abrirla? Mándanos un correo a <a href="${AYUDA}" style="overflow-wrap:anywhere">${CORREO}</a></p>`;
+    const ayuda = '<p class="sub">¿No consigues abrirla? Mándanos un correo a ' + (MOVIL
+        ? `<a href="mailto:${CORREO}?subject=${ASUNTO}&body=${TEXTO}" style="overflow-wrap:anywhere">${CORREO}</a></p>`
+        : `<b style="overflow-wrap:anywhere">${CORREO}</b><br><button class="en" type="button" data-copia>Copiar la dirección</button> &nbsp;·&nbsp; <a href="https://mail.google.com/mail/?view=cm&fs=1&to=${CORREO}&su=${ASUNTO}&body=${TEXTO}" target="_blank" rel="noopener">Escribir desde Gmail</a></p>`);
     const pinta = (h) => { c.innerHTML = h; const t = c.querySelector('h2'); if (t) { t.tabIndex = -1; t.focus({ preventScroll: true }); } };
     const dice = (t) => { const a = c.querySelector('.av'); if (a) a.textContent = t; };
     const falla = () => pinta(`<h2>No hemos podido conectar</h2><p>Comprueba que tienes internet y vuelve a intentarlo.</p><button class="b" data-otra>Volver a intentarlo</button>${ayuda}`);
@@ -81,6 +85,11 @@ h2:focus-visible{outline:0}
         } catch (_e) { falla(); }
     }
     c.addEventListener('click', (e) => { if (e.target.closest('[data-otra]')) mira(); });
+    c.addEventListener('click', async (e) => {
+        const b = e.target.closest('[data-copia]'); if (!b) return;
+        try { await navigator.clipboard.writeText(CORREO); b.textContent = 'Dirección copiada'; }
+        catch (_e) { getSelection().selectAllChildren(b.parentNode.querySelector('b')); b.textContent = 'Cópiala con Ctrl + C'; }
+    });
     mira();
 })();
 </script></body></html>
