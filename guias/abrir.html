@@ -29,8 +29,10 @@ h2:focus-visible{outline:0}
     const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (x) => `&#${x.charCodeAt(0)};`);
     const pide = async (a, x = {}) => { const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ a, p, t: lee() || '', ...x }) }); if (r.status >= 500) throw new Error(r.status); return r.json(); };
     const ayuda = '<p class="sub">¿No consigues abrirla? Mándanos un correo a ' + (MOVIL
-        ? `<a href="mailto:${CORREO}?subject=${ASUNTO}&body=${TEXTO}" style="overflow-wrap:anywhere">${CORREO}</a></p>`
-        : `<b style="overflow-wrap:anywhere">${CORREO}</b><br><button class="en" type="button" data-copia>Copiar la dirección</button> &nbsp;·&nbsp; <a href="https://mail.google.com/mail/?view=cm&fs=1&to=${CORREO}&su=${ASUNTO}&body=${TEXTO}" target="_blank" rel="noopener">Escribir desde Gmail</a></p>`);
+        ? `<a data-dir href="mailto:${CORREO}?subject=${ASUNTO}&body=${TEXTO}" style="overflow-wrap:anywhere">${CORREO}</a>`
+        : `<b data-dir style="overflow-wrap:anywhere">${CORREO}</b>`) + '<br><button class="en" type="button" data-copia>Copiar la dirección</button>' + (MOVIL
+        ? '</p>'
+        : ` &nbsp;·&nbsp; <a href="https://mail.google.com/mail/?view=cm&fs=1&to=${CORREO}&su=${ASUNTO}&body=${TEXTO}" target="_blank" rel="noopener">Escribir desde Gmail</a></p>`);
     const pinta = (h) => { c.innerHTML = h; const t = c.querySelector('h2'); if (t) { t.tabIndex = -1; t.focus({ preventScroll: true }); } };
     const dice = (t) => { const a = c.querySelector('.av'); if (a) a.textContent = t; };
     const falla = () => pinta(`<h2>No hemos podido conectar</h2><p>Comprueba que tienes internet y vuelve a intentarlo.</p><button class="b" data-otra>Volver a intentarlo</button>${ayuda}`);
@@ -88,7 +90,7 @@ h2:focus-visible{outline:0}
     c.addEventListener('click', async (e) => {
         const b = e.target.closest('[data-copia]'); if (!b) return;
         try { await navigator.clipboard.writeText(CORREO); b.textContent = 'Dirección copiada'; }
-        catch (_e) { getSelection().selectAllChildren(b.parentNode.querySelector('b')); b.textContent = 'Cópiala con Ctrl + C'; }
+        catch (_e) { getSelection().selectAllChildren(b.parentNode.querySelector('[data-dir]')); b.textContent = 'Está seleccionada: cópiala'; }
     });
     mira();
 })();
