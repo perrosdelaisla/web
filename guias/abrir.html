@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Abrir mi guía · Perros de la Isla</title>
+<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
+<link rel="stylesheet" href="guia.css">
+<style>
+#logo{display:block;width:96px;height:auto;margin:20px auto 22px}
+label{display:block;margin:20px 0 8px;font-weight:700}
+input{width:100%;min-height:60px;padding:0 16px;border:2px solid var(--linea);border-radius:16px;background:#fff;font:inherit;color:inherit}
+input.n{text-align:center;font-size:30px;font-weight:700;letter-spacing:8px}
+.p .b{width:100%;margin-top:14px}
+h2:focus-visible{outline:0}
+.p a{color:var(--rojo)}
+.av{min-height:1.5em;font-weight:600;color:#A31214}
+.en{min-height:44px;margin-top:10px;padding:0;border:0;background:none;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+</style></head><body>
+<main><div class="p" id="z"><img id="logo" src="logo.png" alt="Perros de la Isla"><div id="c" aria-live="polite"><h2>Abriendo tu guía…</h2></div></div></main>
+<script>
+(() => {
+    const API = window.PDLI_GUIAS_API || 'https://sydzfwwiruxqaxojymdz.supabase.co/functions/v1/guias-acceso';
+    const WA = 'https://wa.me/34622922173?text=' + encodeURIComponent('Hola, he comprado una guía y no consigo abrirla');
+    const c = document.getElementById('c'), p = new URLSearchParams(location.search).get('p') || '', K = 'pdli-guia-' + p;
+    let mem = null; // por si el navegador no deja guardar
+    const lee = () => { try { return localStorage.getItem(K) || mem; } catch (_e) { return mem; } };
+    const pon = (t) => { mem = t; try { localStorage.setItem(K, t); } catch (_e) { /* vale para esta visita */ } };
+    const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (x) => `&#${x.charCodeAt(0)};`);
+    const pide = async (a, x = {}) => { const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ a, p, t: lee() || '', ...x }) }); if (r.status >= 500) throw new Error(r.status); return r.json(); };
+    const ayuda = `<p class="sub">¿Algo no va? <a href="${WA}" target="_blank" rel="noopener">Escríbenos por WhatsApp</a> y lo vemos.</p>`;
+    const pinta = (h) => { c.innerHTML = h; const t = c.querySelector('h2'); if (t) { t.tabIndex = -1; t.focus({ preventScroll: true }); } };
+    const dice = (t) => { const a = c.querySelector('.av'); if (a) a.textContent = t; };
+    const falla = () => pinta(`<h2>No hemos podido conectar</h2><p>Comprueba que tienes internet y vuelve a intentarlo.</p><button class="b" data-otra>Volver a intentarlo</button>${ayuda}`);
+    // Mientras se espera la respuesta el botón queda apagado, para no pedir lo mismo dos veces.
+    const con = (b, f) => async (e) => { e?.preventDefault(); if (b.disabled) return; b.disabled = true; try { await f(); } catch (_e) { dice('No hemos podido conectar. Inténtalo de nuevo.'); } finally { b.disabled = false; } };
+
+    async function abre() {
+        const r = await pide('leer');
+        if (!r.html) return mira();
+        document.open(); document.write(r.html); document.close();
+    }
+    function primera(r) {
+        pinta(`<h2>Tu guía está lista</h2><p><b>${esc(r.titulo)}</b></p><p>Al abrirla, queda habilitada en este aparato y la próxima vez entrarás directamente.</p><p>Si después quieres verla también en otro, abre ahí el mismo enlace: te mandaremos un código a tu correo.</p><p class="av" role="status"></p><button class="b">Abrir mi guía</button>${ayuda}`);
+        const b = c.querySelector('.b'); b.onclick = con(b, async () => { const x = await pide('activar'); if (x.t) { pon(x.t); return abre(); } muestra(x); });
+    }
+    function codigo(r) {
+        pinta(`<h2>¿Eres tú?</h2><p><b>${esc(r.titulo)}</b></p><p>Esta guía es personal y ya está abierta en otro aparato. Para abrirla también aquí, te mandamos un código al correo de la compra: <b>${esc(r.correo)}</b></p><p class="av" role="status"></p><button class="b">Enviarme el código</button>${ayuda}`);
+        const b = c.querySelector('.b'); b.onclick = con(b, async () => {
+            const x = await pide('codigo');
+            if (x.estado === 'ok' || x.estado === 'espera') return escribe(r);
+            dice(x.estado === 'limite' ? 'Hoy ya se han pedido muchos códigos para esta guía. Prueba mañana o escríbenos.' : 'No hemos podido enviarlo. Inténtalo de nuevo.');
+        });
+    }
+    function escribe(r) {
+        pinta(`<h2>Escribe tu código</h2><p>Te lo hemos mandado a <b>${esc(r.correo)}</b>. Puede tardar un minuto; mira también en la carpeta de spam.</p><form><label for="n">Código de seis cifras</label><input class="n" id="n" inputmode="numeric" autocomplete="one-time-code" maxlength="7" required><p class="av" role="status"></p><button class="b">Abrir mi guía</button></form><button class="en">Enviar otro código</button>${ayuda}`);
+        const f = c.querySelector('form'), b = f.querySelector('.b'), o = c.querySelector('.en'); f.n.focus();
+        f.onsubmit = con(b, async () => {
+            const x = await pide('entrar', { c: f.n.value });
+            if (x.t) { pon(x.t); return abre(); }
+            dice(x.estado === 'mal' ? 'Ese código no es correcto. Revísalo y prueba otra vez.' : 'Ese código ya no vale. Pide otro aquí abajo.');
+        });
+        o.onclick = con(o, async () => { const x = await pide('codigo'); dice({ ok: 'Te hemos mandado otro código. El anterior ya no vale.', espera: 'Espera un minuto antes de pedir otro.', limite: 'Hoy ya se han pedido muchos códigos para esta guía. Prueba mañana o escríbenos.' }[x.estado] || 'No hemos podido enviarlo. Inténtalo de nuevo.'); });
+    }
+    function perdido(t, x) {
+        pinta(`<h2>${t}</h2><p>${x}</p><form><label for="e">Correo con el que compraste</label><input id="e" type="email" autocomplete="email" required><p class="av" role="status"></p><button class="b">Enviarme mi enlace</button></form>${ayuda}`);
+        const f = c.querySelector('form'), b = f.querySelector('.b'); f.onsubmit = con(b, async () => { await pide('perdido', { e: f.e.value }); pinta(`<h2>Mira tu correo</h2><p>Si hay una compra con ese correo, en un minuto te llegará el enlace. Mira también en la carpeta de spam.</p>${ayuda}`); });
+    }
+    function muestra(r) {
+        if (r.estado === 'dentro') return abre();
+        if (r.estado === 'primera') return primera(r);
+        if (r.estado === 'codigo') return codigo(r);
+        if (r.estado === 'anulado') return pinta(`<h2>Esta compra se devolvió</h2><p>Por eso la guía ya no se puede abrir.</p>${ayuda}`);
+        perdido('No encontramos esta compra', 'Puede que el enlace esté incompleto. Escribe tu correo y te mandamos el tuyo.');
+    }
+    // Recién comprada, la tienda puede tardar unos segundos en avisarnos: se espera antes de decir que no existe.
+    async function mira() {
+        try {
+            if (!p) return perdido('Recupera tu guía', 'Escribe el correo con el que la compraste y te mandamos tu enlace.');
+            let r = await pide('mirar');
+            for (let i = 0; r.estado === 'no_existe' && i < 8; i++) { if (!i) pinta('<h2>Preparando tu guía…</h2><p>Si acabas de comprarla, tarda unos segundos.</p>'); await new Promise((s) => setTimeout(s, window.PDLI_ESPERA || 3000)); r = await pide('mirar'); }
+            await muestra(r);
+        } catch (_e) { falla(); }
+    }
+    c.addEventListener('click', (e) => { if (e.target.closest('[data-otra]')) mira(); });
+    mira();
+})();
+</script></body></html>
