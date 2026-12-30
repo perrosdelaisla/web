@@ -1,6 +1,7 @@
 // Motor común de las guías interactivas: páginas, avance, índice, voz, preguntas y calendario.
 // Cada guía aporta sus páginas (P): { t: título, h: () => html, parte, a: audio, ve: clave que se destapa, q: nº de pregunta, cal: calendario }
 import { calendario } from './calendario.js';
+import '../js/sin-descarga.js'; // los vídeos no ofrecen descargarse
 const $ = (s, e = document) => e.querySelector(s);
 // Victoria con la reserva de la llamada ya abierta.
 export const RESERVA = 'https://hablemos.perrosdelaisla.es/?ir=llamada';
