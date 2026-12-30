@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Darme de baja · Perros de la Isla</title>
+<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
+<link rel="stylesheet" href="regalo.css">
+</head><body><main>
+<img class="logo" src="../opinion/pdli-logo-aro-160.png" alt="Perros de la Isla" width="72" height="72">
+<h1 id="t">Darme de baja</h1>
+<p id="p">Dejarás de recibir consejos y novedades de Perros de la Isla. Tu guía sigue funcionando.</p>
+<button class="bt" id="b">Confirmar la baja</button>
+<p class="av" id="av" role="status"></p>
+</main>
+<script>
+// Se confirma con un botón para que un antivirus de correo que abra el enlace no dé de baja a nadie.
+document.getElementById('b').addEventListener('click', async (ev) => {
+  const b = ev.target, av = document.getElementById('av'); b.disabled = true; av.textContent = '';
+  try {
+    const r = await (await fetch('https://sydzfwwiruxqaxojymdz.supabase.co/functions/v1/guias-regalo', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ a: 'baja', t: new URLSearchParams(location.search).get('t') || '' }) })).json();
+    if (r.estado === 'ok') { document.getElementById('t').textContent = 'Ya está'; document.getElementById('p').textContent = 'No te enviaremos más consejos ni novedades.'; b.remove(); return; }
+    av.textContent = 'Este enlace no es válido. Escríbenos a clasesperrosdelaisla@gmail.com y te damos de baja.';
+  } catch (_e) { av.textContent = 'No hemos podido conectar. Inténtalo de nuevo.'; }
+  b.disabled = false;
+});
+</script></body></html>

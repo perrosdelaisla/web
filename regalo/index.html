@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tu guía interactiva gratis · Perros de la Isla</title>
+<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
+<link rel="stylesheet" href="regalo.css">
+</head><body>
+<main>
+<img class="logo" src="../opinion/pdli-logo-aro-160.png" alt="Perros de la Isla" width="72" height="72">
+<p class="eye">Guía interactiva gratis</p>
+<h1 id="titulo"></h1>
+<p id="sub"></p>
+<img class="portada" id="portada" alt="">
+<div id="caja">
+<form id="f">
+<label for="n">Tu nombre</label><input id="n" name="nombre" autocomplete="given-name" maxlength="60" required>
+<label for="e">Tu correo</label><input id="e" name="email" type="email" autocomplete="email" maxlength="200" required>
+<label class="ck"><input type="checkbox" id="c"><span>Quiero recibir consejos y novedades de Perros de la Isla por correo. Es opcional y puedo darme de baja cuando quiera.</span></label>
+<p class="av" id="av" role="status"></p>
+<button class="bt" id="b">Enviadme la guía</button>
+</form>
+<p class="legal">Responsable: Perros de la Isla (Palma de Mallorca). Usamos tu nombre y tu correo para enviarte la guía y, solo si marcas la casilla, consejos y novedades. Los guardamos con Supabase y los enviamos con Brevo. Puedes pedir verlos, corregirlos o borrarlos escribiendo a clasesperrosdelaisla@gmail.com.</p>
+</div>
+<section>
+<h2>Todas nuestras guías interactivas</h2>
+<div class="grid" id="grid"></div>
+</section>
+<p class="lema">Tu perro merece ser feliz hoy</p>
+</main>
+<script src="regalo.js"></script>
+</body></html>
