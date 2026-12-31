@@ -74,7 +74,7 @@ h2:focus-visible{outline:0}
         if (r.estado === 'dentro') return abre();
         if (r.estado === 'primera') return primera(r);
         if (r.estado === 'codigo') return codigo(r);
-        if (r.estado === 'anulado') return pinta(`<h2>Esta compra se devolvió</h2><p>Por eso la guía interactiva ya no se puede abrir.</p>${ayuda}`);
+        if (r.estado === 'anulado') return pinta(`<h2>Esta guía ya no está abierta</h2><p>Se cierra cuando pasan los dos meses que tenías por completar las clases, o si la compra se devolvió.</p>${ayuda}`);
         perdido('No encontramos esta compra', 'Puede que el enlace esté incompleto. Escribe tu correo y te mandamos el tuyo.');
     }
     // Recién comprada, la tienda puede tardar unos segundos en avisarnos: se espera antes de decir que no existe.
