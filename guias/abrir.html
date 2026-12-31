@@ -9,6 +9,8 @@ label{display:block;margin:20px 0 8px;font-weight:700}
 input{width:100%;min-height:60px;padding:0 16px;border:2px solid var(--linea);border-radius:16px;background:#fff;font:inherit;color:inherit}
 input.n{text-align:center;font-size:30px;font-weight:700;letter-spacing:8px}
 .p .b{width:100%;margin-top:14px}
+.ren{display:flex;gap:14px;align-items:flex-start;margin:18px 0 12px;padding:16px;border:2px solid var(--linea);border-radius:16px;background:#fff;line-height:1.4;cursor:pointer}
+.ren input{flex:none;width:26px;height:26px;min-height:0;margin:0;padding:0;accent-color:var(--rojo)}
 h2:focus-visible{outline:0}
 .p a{color:var(--rojo)}
 .av{min-height:1.5em;font-weight:600;color:#A31214}
@@ -44,9 +46,12 @@ h2:focus-visible{outline:0}
         if (!r.html) return mira();
         document.open(); document.write(r.html); document.close();
     }
+    // Las compras por Stripe traen r.renuncia: la frase que hay que marcar antes de abrirla por primera vez.
     function primera(r) {
-        pinta(`<h2>Tu guía interactiva está lista</h2><p><b>${esc(r.titulo)}</b></p><p>Al abrirla, queda habilitada en este aparato y la próxima vez entrarás directamente.</p><p>Si después quieres verla también en otro, abre ahí el mismo enlace: te mandaremos un código a tu correo.</p><p class="av" role="status"></p><button class="b">Abrir mi guía interactiva</button>${ayuda}`);
-        const b = c.querySelector('.b'); b.onclick = con(b, async () => { const x = await pide('activar'); if (x.t) { pon(x.t); return abre(); } muestra(x); });
+        const ren = r.renuncia ? `<p>Tienes 14 días para devolverla si todavía no la has abierto. Una vez abierta, ya no se puede devolver por cambiar de idea.</p><label class="ren"><input type="checkbox" id="ren"><span>${esc(r.renuncia)}</span></label><p class="sub">Te mandaremos la confirmación a ${esc(r.correo)}. Si algo no funciona, escríbenos y lo arreglamos.</p>` : '';
+        pinta(`<h2>Tu guía interactiva está lista</h2><p><b>${esc(r.titulo)}</b></p><p>Al abrirla, queda habilitada en este aparato y la próxima vez entrarás directamente.</p><p>Si después quieres verla también en otro, abre ahí el mismo enlace: te mandaremos un código a tu correo.</p>${ren}<p class="av" role="status"></p><button class="b">Abrir mi guía interactiva</button>${ayuda}`);
+        const b = c.querySelector('.b'), m = c.querySelector('#ren'); if (m) m.onchange = () => dice('');
+        b.onclick = con(b, async () => { if (m && !m.checked) { dice('Para abrirla, marca antes la casilla.'); m.focus(); return; } const x = await pide('activar', m ? { r: true } : {}); if (x.t) { pon(x.t); return abre(); } muestra(x); });
     }
     function codigo(r) {
         pinta(`<h2>¿Eres tú?</h2><p><b>${esc(r.titulo)}</b></p><p>Esta guía interactiva es personal y ya está abierta en otro aparato. Para abrirla también aquí, te mandamos un código al correo de la compra: <b>${esc(r.correo)}</b></p><p class="av" role="status"></p><button class="b">Enviarme el código</button>${ayuda}`);
