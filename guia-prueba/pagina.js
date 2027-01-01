@@ -19,7 +19,7 @@
   $('eye').textContent = esPago ? 'Guía interactiva' : 'Guía interactiva gratis';
   $('titulo').textContent = titulo;
   $('sub').textContent = esPago ? texto : texto + ' Déjanos tu correo y te mandamos el enlace.';
-  $('portada').src = g === 'ladra-otros-perros' ? 'portada-ladra.webp' : esPago ? `../guia_${g}.png` : `../guias/${g}.webp`;
+  $('portada').src = esPago ? `../guia_${g}.png` : `../guias/${g}.webp`;
   $('portada').alt = `Portada de la guía ${titulo}`;
   if (esPago) { $('comprar').href = 'https://buy.stripe.com/' + PAGO[g][2]; $('pago').hidden = false; return; }
   $('gratis').hidden = false;
