@@ -11,6 +11,10 @@ input.n{text-align:center;font-size:30px;font-weight:700;letter-spacing:8px}
 .p .b{width:100%;margin-top:14px}
 .ren{display:flex;gap:14px;align-items:flex-start;margin:18px 0 12px;padding:16px;border:2px solid var(--linea);border-radius:16px;background:#fff;line-height:1.4;cursor:pointer}
 .ren input{flex:none;width:26px;height:26px;min-height:0;margin:0;padding:0;accent-color:var(--rojo)}
+.chico{display:block;min-height:44px;margin:14px 0 24px;padding:8px 16px;border:1.5px solid currentColor;border-radius:12px;background:none;color:inherit;font-family:inherit;font-size:16px;font-weight:600}
+.par{display:flex;flex-wrap:wrap;gap:12px}
+.par .chico{margin:0}
+.des{margin-top:30px;padding-top:22px;border-top:2px solid var(--linea)}
 h2:focus-visible{outline:0}
 .p a{color:var(--rojo)}
 .av{min-height:1.5em;font-weight:600;color:#A31214}
@@ -49,9 +53,20 @@ h2:focus-visible{outline:0}
     // Las compras por Stripe traen r.renuncia: la frase que hay que marcar antes de abrirla por primera vez.
     function primera(r) {
         const ren = r.renuncia ? `<p>Tienes 14 días para devolverla si todavía no la has abierto. Una vez abierta, ya no se puede devolver por cambiar de idea.</p><label class="ren"><input type="checkbox" id="ren"><span>${esc(r.renuncia)}</span></label><p class="sub">Te mandaremos la confirmación a ${esc(r.correo)}. Si algo no funciona, escríbenos y lo arreglamos.</p>` : '';
-        pinta(`<h2>Tu guía interactiva está lista</h2><p><b>${esc(r.titulo)}</b></p><p>Al abrirla, queda habilitada en este aparato y la próxima vez entrarás directamente.</p><p>Si después quieres verla también en otro, abre ahí el mismo enlace: te mandaremos un código a tu correo.</p>${ren}<p class="av" role="status"></p><button class="b">Abrir mi guía interactiva</button>${ayuda}`);
+        pinta(`<h2>Tu guía interactiva está lista</h2><p><b>${esc(r.titulo)}</b></p><p>Al abrirla, queda habilitada en este aparato y la próxima vez entrarás directamente.</p><p>Si después quieres verla también en otro, abre ahí el mismo enlace: te mandaremos un código a tu correo.</p>${ren}<p class="av" role="status"></p><button class="b">Abrir mi guía interactiva</button>${r.desiste ? `<div class="des"><p>¿Has cambiado de idea? Mientras no la abras, puedes devolverla hasta el ${esc(r.desiste)}.</p><button class="chico" type="button" id="des">Desistir del contrato aquí</button></div>` : ''}${ayuda}`);
+        const d = c.querySelector('#des'); if (d) d.onclick = () => desiste(r);
         const b = c.querySelector('.b'), m = c.querySelector('#ren'); if (m) m.onchange = () => dice('');
         b.onclick = con(b, async () => { if (m && !m.checked) { dice('Para abrirla, marca antes la casilla.'); m.focus(); return; } const x = await pide('activar', m ? { r: true } : {}); if (x.t) { pon(x.t); return abre(); } muestra(x); });
+    }
+    // Desistir de una guía sin abrir: se confirma en una pantalla aparte y el acuse va al correo de la compra.
+    function desiste(r) {
+        pinta(`<h2>Desistir del contrato</h2><p>${r.nombre ? `Nombre: <b>${esc(r.nombre)}</b><br>` : ''}Guía interactiva: <b>${esc(r.titulo)}</b><br>Confirmación a: <b>${esc(r.correo)}</b></p><p>El enlace dejará de funcionar y te devolveremos todo lo que pagaste, por el mismo medio, en un plazo máximo de 14 días.</p><p class="av" role="status"></p><div class="par"><button class="chico" type="button" id="si">Confirmar desistimiento</button><button class="chico" type="button" id="no">Volver</button></div>`);
+        const b = c.querySelector('#si'); c.querySelector('#no').onclick = () => primera(r);
+        b.onclick = con(b, async () => muestra(await pide('desistir')));
+    }
+    function desistido(r) {
+        pinta(`<h2>Hemos recibido tu desistimiento</h2><p>Guía interactiva: <b>${esc(r.titulo)}</b><br>Recibido el <b>${esc(r.cuando)}</b> (hora de Mallorca)</p><p>Te devolveremos todo lo que pagaste, por el mismo medio, en un plazo máximo de 14 días desde esa fecha.</p>${r.acuse ? `<p>Te hemos mandado la confirmación a <b>${esc(r.correo)}</b>. Mira también en la carpeta de spam.</p>` : '<p>Tu desistimiento ya está registrado, pero no hemos podido mandarte el correo de confirmación.</p><p class="av" role="status"></p><button class="b" id="otro">Enviarme la confirmación</button>'}<p class="sub">Si algo no cuadra, escríbenos a <b style="overflow-wrap:anywhere">${CORREO}</b></p>`);
+        const o = c.querySelector('#otro'); if (o) o.onclick = con(o, async () => { const x = await pide('desistir'); if (x.acuse) return desistido(x); dice('No hemos podido enviarlo. Inténtalo de nuevo dentro de un rato.'); });
     }
     function codigo(r) {
         pinta(`<h2>¿Eres tú?</h2><p><b>${esc(r.titulo)}</b></p><p>Esta guía interactiva es personal y ya está abierta en otro aparato. Para abrirla también aquí, te mandamos un código al correo de la compra: <b>${esc(r.correo)}</b></p><p class="av" role="status"></p><button class="b">Enviarme el código</button>${ayuda}`);
@@ -79,12 +94,14 @@ h2:focus-visible{outline:0}
         if (r.estado === 'dentro') return abre();
         if (r.estado === 'primera') return primera(r);
         if (r.estado === 'codigo') return codigo(r);
+        if (r.estado === 'desistido') return desistido(r);
         if (r.estado === 'anulado') return pinta(`<h2>Esta guía ya no está abierta</h2><p>Se cierra cuando pasan los dos meses que tenías por completar las clases, o si la compra se devolvió.</p>${ayuda}`);
         perdido('No encontramos esta compra', 'Puede que el enlace esté incompleto. Escribe tu correo y te mandamos el tuyo.');
     }
     // Recién comprada, la tienda puede tardar unos segundos en avisarnos: se espera antes de decir que no existe.
     async function mira() {
         try {
+            if (!p && new URLSearchParams(location.search).has('desistir')) return perdido('Desistir del contrato', 'Puedes devolver una guía durante 14 días si todavía no la has abierto. Escribe el correo con el que la compraste y te mandamos tu enlace: al entrar, toca «Desistir del contrato aquí».');
             if (!p) return perdido('Recupera tu guía interactiva', 'Escribe el correo con el que la compraste y te mandamos tu enlace.');
             let r = await pide('mirar');
             for (let i = 0; r.estado === 'no_existe' && i < 8; i++) { if (!i) pinta('<h2>Preparando tu guía interactiva…</h2><p>Si acabas de comprarla, tarda unos segundos.</p>'); await new Promise((s) => setTimeout(s, window.PDLI_ESPERA || 3000)); r = await pide('mirar'); }
