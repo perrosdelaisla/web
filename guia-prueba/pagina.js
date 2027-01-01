@@ -21,7 +21,7 @@
   $('sub').textContent = esPago ? texto : texto + ' Déjanos tu correo y te mandamos el enlace.';
   $('portada').src = esPago ? `../guia_${g}.png` : `../guias/${g}.webp`;
   $('portada').alt = `Portada de la guía ${titulo}`;
-  if (esPago) { $('comprar').href = 'https://buy.stripe.com/' + PAGO[g][2]; $('pago').hidden = false; $('lanz').hidden = !q.has('lanzamiento'); return; }
+  if (esPago) { $('comprar').href = 'https://buy.stripe.com/' + PAGO[g][2]; $('pago').hidden = false; return; }
   $('gratis').hidden = false;
   $('f').addEventListener('submit', async (ev) => {
     ev.preventDefault();
