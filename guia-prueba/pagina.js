@@ -22,8 +22,6 @@
   $('portada').src = esPago ? `../guia_${g}.png` : `../guias/${g}.webp`;
   $('portada').alt = `Portada de la guía ${titulo}`;
   if (esPago) { $('comprar').href = 'https://buy.stripe.com/' + PAGO[g][2]; $('pago').hidden = false;
-    // Lanzamiento hasta el 1 de febrero de 2027 a las 00:00 de Madrid (23:00 UTC del 31). Stripe tiene que subir a la misma hora.
-    if (Date.now() < Date.parse('2027-01-31T23:00:00Z')) { $('valor').textContent = '5,90 €'; document.querySelectorAll('.lanz').forEach((x) => { x.hidden = false; }); }
     return; }
   $('gratis').hidden = false;
   $('f').addEventListener('submit', async (ev) => {
