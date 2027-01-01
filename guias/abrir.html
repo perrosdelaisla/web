@@ -6,7 +6,7 @@
 <style>
 #logo{display:block;width:96px;height:auto;margin:20px auto 22px}
 label{display:block;margin:20px 0 8px;font-weight:700}
-input{width:100%;min-height:60px;padding:0 16px;border:2px solid var(--linea);border-radius:16px;background:#fff;font:inherit;color:inherit}
+input,select{width:100%;min-height:60px;padding:0 16px;border:2px solid var(--linea);border-radius:16px;background:#fff;font:inherit;color:inherit}
 input.n{text-align:center;font-size:30px;font-weight:700;letter-spacing:8px}
 .p .b{width:100%;margin-top:14px}
 .ren{display:flex;gap:14px;align-items:flex-start;margin:18px 0 12px;padding:16px;border:2px solid var(--linea);border-radius:16px;background:#fff;line-height:1.4;cursor:pointer}
@@ -21,6 +21,7 @@ input.n{text-align:center;font-size:30px;font-weight:700;letter-spacing:8px}
 .p .lis span{flex:none;color:var(--rojo);font-size:15px}
 .des{margin-top:30px;padding-top:22px;border-top:2px solid var(--linea)}
 h2:focus-visible{outline:0}
+.legal{font-size:14px;line-height:1.45;opacity:.8}
 .p a{color:var(--rojo)}
 .av{min-height:1.5em;font-weight:600;color:#A31214}
 .en{min-height:44px;margin-top:10px;padding:0;color:inherit;font-family:inherit;font-size:inherit;border:0;background:none;font-weight:600;text-decoration:underline;text-underline-offset:3px}
@@ -57,13 +58,13 @@ h2:focus-visible{outline:0}
     }
     // Las compras por Stripe traen r.renuncia: la frase que hay que marcar antes de abrirla por primera vez.
     function primera(r) {
-        const q = r.paquete, ren = r.renuncia ? `<p>${q ? `Esta guía es de tu pack. Tienes 14 días para devolverlo entero si todavía no has abierto ninguna de sus guías. Al abrir la primera, ya no se puede devolver el pack por cambiar de idea.` : 'Tienes 14 días para devolverla si todavía no la has abierto. Una vez abierta, ya no se puede devolver por cambiar de idea.'}</p><label class="ren"><input type="checkbox" id="ren"><span>${esc(r.renuncia)}</span></label><p class="sub">Te mandaremos la confirmación a ${esc(r.correo)}. Si algo no funciona, escríbenos y lo arreglamos.</p>` : '';
+        const q = r.paquete, ren = r.renuncia ? `<p>${q ? 'Esta guía es de tu pack. Tienes 14 días desde la compra para desistir del pack entero. Para abrir la primera guía antes de que termine ese plazo, marca esta casilla:' : 'Tienes 14 días desde la compra para desistir. Para abrirla antes de que termine ese plazo, marca esta casilla:'}</p><label class="ren"><input type="checkbox" id="ren"><span>${esc(r.renuncia)}</span></label><p class="sub">Esto no afecta a tus derechos si la guía no funciona o no es conforme con lo contratado. Te mandaremos la confirmación a ${esc(r.correo)}.</p>` : '';
         pinta(`<h2>Tu guía interactiva está lista</h2><p><b>${esc(r.titulo)}</b></p><p>Al abrirla, queda habilitada en este aparato y la próxima vez entrarás directamente.</p><p>Si después quieres verla también en otro, abre ahí el mismo enlace: te mandaremos un código a tu correo.</p>${ren}<p class="av" role="status"></p><button class="b">Abrir mi guía interactiva</button>${q ? `<p><a href="?p=${encodeURIComponent(q.enlace)}">Ver todas las guías de mi pack</a></p>` : ''}${dev(r)}${ayuda}`);
         const d = c.querySelector('#des'); if (d) d.onclick = () => desiste(r);
         const b = c.querySelector('.b'), m = c.querySelector('#ren'); if (m) m.onchange = () => dice('');
         b.onclick = con(b, async () => { if (m && !m.checked) { dice('Para abrirla, marca antes la casilla.'); m.focus(); return; } const x = await pide('activar', m ? { r: true } : {}); if (x.t) { pon(x.t); return abre(); } muestra(x); });
     }
-    const dev = (r) => r.desiste ? `<div class="des"><p>¿Has cambiado de idea? ${r.paquete || r.guias ? 'Mientras no abras ninguna guía, puedes devolver el pack entero' : 'Mientras no la abras, puedes devolverla'} hasta el ${esc(r.desiste)}.</p><button class="chico" type="button" id="des">Desistir del contrato aquí</button></div>` : '';
+    const dev = (r) => r.desiste ? `<div class="des"><p>¿Has cambiado de idea? ${r.paquete || r.guias ? 'Mientras no abras ninguna guía, puedes desistir del pack entero' : 'Mientras no la abras, puedes desistir'} hasta el ${esc(r.desiste)}.</p><button class="chico" type="button" id="des">Desistir del contrato aquí</button></div>` : '';
     // Paquete: una sola compra con varias guías. Cada una se abre con su propio enlace, y desde aquí se llega a todas.
     function paquete(r) {
         pinta(`<h2>Tus guías interactivas están listas</h2><p>Abre la que quieras. Este enlace es personal y te lleva siempre a todas: guárdalo.</p><ul class="lis">${r.guias.map((g) => `<li><a href="?p=${encodeURIComponent(g.enlace)}">${esc(g.titulo)}<span>Abrir</span></a></li>`).join('')}</ul>${dev(r)}${ayuda.replace('abrirla?', 'abrirlas?')}`);
@@ -75,12 +76,31 @@ h2:focus-visible{outline:0}
         const b = c.querySelector('#si'); c.querySelector('#no').onclick = () => muestra(r);
         b.onclick = con(b, async () => muestra(await pide('desistir')));
     }
+    // Sin enlace, o con la guía ya abierta: se declara aquí mismo, sin esperar ningún correo. La compra se comprueba después.
+    const LISTA = ['Mi cachorro muerde', 'Mi perro ladra a otros perros', 'Mi perro llora cuando me voy', 'Mi perro tiene miedo', 'Pack de 4 guías', 'No lo recuerdo'];
+    const ESCRIBE = `<p class="sub">También puedes desistir escribiéndonos a <b style="overflow-wrap:anywhere">${CORREO}</b></p>`;
+    function formulario(d = {}) {
+        const hoy = new Date().toLocaleDateString('sv');
+        pinta(`<h2>Desistir del contrato</h2><p>Rellena estos datos y confírmalo en la pantalla siguiente. Tienes 14 días desde la compra.</p><form><label for="fn">Tu nombre</label><input id="fn" autocomplete="name" maxlength="80" required value="${esc(d.n)}"><label for="fe">Correo con el que compraste</label><input id="fe" type="email" autocomplete="email" maxlength="200" required value="${esc(d.e)}"><label for="fk">Qué compraste</label><select id="fk" required><option value="">Elige una opción</option>${LISTA.map((x) => `<option${x === d.k ? ' selected' : ''}>${x}</option>`).join('')}</select><label for="ff">Fecha de la compra, si la recuerdas</label><input id="ff" type="date" min="2026-01-01" max="${hoy}" value="${esc(d.f)}"><p class="av" role="status"></p><button class="b">Continuar</button></form><p class="legal">Responsable: Perros de la Isla (Palma de Mallorca). Usamos estos datos solo para tramitar tu desistimiento y guardar constancia de él.</p>${ESCRIBE}`);
+        const f = c.querySelector('form'); if (d.av) dice(d.av);
+        f.onsubmit = (e) => { e.preventDefault(); confirma({ n: f.fn.value.trim(), e: f.fe.value.trim(), k: f.fk.value, f: f.ff.value }); };
+    }
+    function confirma(d) {
+        pinta(`<h2>Confirma tu desistimiento</h2><p>Nombre: <b>${esc(d.n)}</b><br>Contrato: <b>${esc(d.k === 'No lo recuerdo' ? 'Guía interactiva (sin indicar cuál)' : d.k)}</b>${d.f ? `<br>Fecha de la compra: <b>${esc(d.f.split('-').reverse().join('/'))}</b>` : ''}<br>Confirmación a: <b style="overflow-wrap:anywhere">${esc(d.e)}</b></p><p>Al confirmarlo, declaras que quieres desistir de este contrato. Comprobaremos la compra y te contestaremos por correo.</p><p class="av" role="status"></p><div class="par"><button class="chico" type="button" id="si">Confirmar desistimiento</button><button class="chico" type="button" id="no">Volver</button></div>${ESCRIBE}`);
+        const b = c.querySelector('#si'); c.querySelector('#no').onclick = () => formulario(d);
+        b.onclick = con(b, async () => {
+            const r = await pide('solicitar', d);
+            if (r.estado === 'recibida') return pinta(`<h2>Hemos recibido tu declaración</h2><p>Contrato: <b>${esc(d.k === 'No lo recuerdo' ? 'Guía interactiva (sin indicar cuál)' : d.k)}</b><br>Recibida el <b>${esc(r.cuando)}</b> (hora de Mallorca)</p><p>Comprobaremos la compra y te contestaremos por correo. Si corresponde la devolución, te devolveremos todo lo que pagaste, por el mismo medio, en un plazo máximo de 14 días desde esa fecha.</p>${r.acuse ? `<p>Te hemos mandado la confirmación a <b style="overflow-wrap:anywhere">${esc(d.e)}</b>. Mira también en la carpeta de spam.</p>` : '<p>Tu declaración ya está registrada, pero no hemos podido mandarte el correo de confirmación. Haz una captura de esta pantalla.</p>'}<p class="sub">Si algo no cuadra, escríbenos a <b style="overflow-wrap:anywhere">${CORREO}</b></p>`);
+            if (r.estado === 'limite') return dice(`Ahora mismo no podemos recibirla por aquí. Escríbenos a ${CORREO} y vale igual.`);
+            formulario({ ...d, av: { nombre: 'Revisa tu nombre: escribe solo nombre y apellidos.', correo: 'Revisa que el correo esté bien escrito.', fecha: 'Revisa la fecha de la compra.' }[r.estado] || 'Revisa los datos y vuelve a intentarlo.' });
+        });
+    }
     function desistido(r) {
         pinta(`<h2>Hemos recibido tu desistimiento</h2><p>${r.paquete ? 'Contrato' : 'Guía interactiva'}: <b>${esc(r.titulo)}</b><br>Recibido el <b>${esc(r.cuando)}</b> (hora de Mallorca)</p><p>Te devolveremos todo lo que pagaste, por el mismo medio, en un plazo máximo de 14 días desde esa fecha.</p>${r.acuse ? `<p>Te hemos mandado la confirmación a <b>${esc(r.correo)}</b>. Mira también en la carpeta de spam.</p>` : '<p>Tu desistimiento ya está registrado, pero no hemos podido mandarte el correo de confirmación.</p><p class="av" role="status"></p><button class="b" id="otro">Enviarme la confirmación</button>'}<p class="sub">Si algo no cuadra, escríbenos a <b style="overflow-wrap:anywhere">${CORREO}</b></p>`);
         const o = c.querySelector('#otro'); if (o) o.onclick = con(o, async () => { const x = await pide('desistir'); if (x.acuse) return desistido(x); dice('No hemos podido enviarlo. Inténtalo de nuevo dentro de un rato.'); });
     }
     function codigo(r) {
-        pinta(`<h2>¿Eres tú?</h2><p><b>${esc(r.titulo)}</b></p><p>Esta guía interactiva es personal y ya está abierta en otro aparato. Para abrirla también aquí, te mandamos un código al correo de la compra: <b>${esc(r.correo)}</b></p><p class="av" role="status"></p><button class="b">Enviarme el código</button>${ayuda}`);
+        pinta(`<h2>¿Eres tú?</h2><p><b>${esc(r.titulo)}</b></p><p>Esta guía interactiva es personal y ya está abierta en otro aparato. Para abrirla también aquí, te mandamos un código al correo de la compra: <b>${esc(r.correo)}</b></p><p class="av" role="status"></p><button class="b">Enviarme el código</button>${ayuda}<p class="sub"><a href="?desistir">Desistir del contrato aquí</a></p>`);
         const b = c.querySelector('.b'); b.onclick = con(b, async () => {
             const x = await pide('codigo');
             if (x.estado === 'ok' || x.estado === 'espera') return escribe(r);
@@ -112,13 +132,17 @@ h2:focus-visible{outline:0}
     }
     // Recién comprada, la tienda puede tardar unos segundos en avisarnos: se espera antes de decir que no existe.
     async function mira() {
+        const quiere = new URLSearchParams(location.search).has('desistir');
         try {
-            if (!p && new URLSearchParams(location.search).has('desistir')) return perdido('Desistir del contrato', 'Puedes devolver una guía durante 14 días si todavía no la has abierto, o un pack si no has abierto ninguna de sus guías. Escribe el correo con el que compraste y te mandamos tu enlace: al entrar, toca «Desistir del contrato aquí».');
+            if (!p && quiere) return formulario();
             if (!p) return perdido('Recupera tu guía interactiva', 'Escribe el correo con el que la compraste y te mandamos tu enlace.');
             let r = await pide('mirar');
-            for (let i = 0; r.estado === 'no_existe' && i < 8; i++) { if (!i) pinta('<h2>Preparando tu guía interactiva…</h2><p>Si acabas de comprarla, tarda unos segundos.</p>'); await new Promise((s) => setTimeout(s, window.PDLI_ESPERA || 3000)); r = await pide('mirar'); }
+            for (let i = 0; r.estado === 'no_existe' && !quiere && i < 8; i++) { if (!i) pinta('<h2>Preparando tu guía interactiva…</h2><p>Si acabas de comprarla, tarda unos segundos.</p>'); await new Promise((s) => setTimeout(s, window.PDLI_ESPERA || 3000)); r = await pide('mirar'); }
+            // «Desistir» desde el correo: sin abrir, se confirma y se cierra al momento; si ya no se puede así, el formulario.
+            if (quiere && r.desiste) return desiste(r);
+            if (quiere && r.estado !== 'desistido') return formulario({ k: r.paquete ? r.paquete.titulo : r.titulo });
             await muestra(r);
-        } catch (_e) { falla(); }
+        } catch (_e) { if (quiere) formulario(); else falla(); }
     }
     c.addEventListener('click', (e) => { if (e.target.closest('[data-otra]')) mira(); });
     c.addEventListener('click', async (e) => {
