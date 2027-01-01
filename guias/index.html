@@ -187,8 +187,22 @@ a:focus-visible, button:focus-visible {
 .guia-card p { font-size: 15px; line-height: 1.65; color: var(--texto-3); margin: 0; }
 .guia-foot { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-top: 24px; padding-top: 22px; border-top: 1px solid rgba(26,26,26,.10); }
 .guias-dev a { color: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
+.guias-act { padding-left: 14px; border-left: 3px solid var(--rojo); }
+.guias-act b { color: var(--negro); }
 .guias-dev { font-size: 15px; line-height: 1.6; color: var(--texto-3); max-width: 620px; margin: 18px 0 0; }
 .guia-valor { font-family: var(--display); font-size: 30px; letter-spacing: 1px; color: var(--negro); line-height: 1; }
+
+.guia-pack { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.15fr); align-items: center; gap: 24px clamp(28px,5vw,64px); margin-top: clamp(18px,2.5vw,28px); padding: clamp(24px,3vw,36px); background: #fff; border: 2px solid var(--rojo); border-radius: 18px; }
+@media (max-width: 720px) { .guia-pack { grid-template-columns: 1fr; padding: 18px 16px 26px; } }
+.guia-pack img { width: 100%; max-width: 460px; height: auto; margin: 0 auto; }
+.guia-pack ul { margin: 0 0 18px; padding: 0; list-style: none; }
+.guia-pack li { padding: 14px 0; border-bottom: 1px solid rgba(26,26,26,.10); }
+.guia-pack h4 { margin: 0 0 4px; font-family: inherit; font-size: 16px; font-weight: 600; line-height: 1.35; }
+.guia-pack h3 { font-family: var(--display); font-weight: 400; font-size: clamp(30px,3.6vw,40px); line-height: 1; letter-spacing: .5px; margin: 0 0 12px; }
+.guia-pack p { font-size: 15px; line-height: 1.65; color: var(--texto-3); margin: 0; }
+.guia-pack b { color: var(--negro); }
+.guia-pack .compra { margin-top: 22px; display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
+.guia-pack .guia-valor { font-size: 42px; }
 
 /* ---------- Cierre (oscuro, como la home) ---------- */
 .cierre { background: var(--negro); color: var(--crema); position: relative; overflow: hidden; }
@@ -268,7 +282,8 @@ a:focus-visible, button:focus-visible {
 
     <!-- C · GRID de guías de pago -->
     <p class="eyebrow"><span class="bar"></span>Guías interactivas completas</p>
-    <p class="guias-dev">Tienes 14 días desde la compra para desistir. Si quieres abrir la guía antes de que termine ese plazo, te pediremos que marques una casilla: solicitas que empiece su suministro y reconoces que, al empezar, pierdes el derecho de desistimiento. Te lo confirmamos por correo. Esto no afecta a tus derechos si la guía no funciona o no es conforme con lo contratado. <a href="abrir.html?desistir">Desistir del contrato aquí</a></p>
+    <p class="guias-dev guias-act"><b>Incluyen las actualizaciones.</b> Cuando mejoremos una guía que ya es tuya, verás la versión nueva en tu mismo enlace, sin pagar más.</p>
+    <p class="guias-dev">Tienes 14 días desde la compra para desistir. Si quieres abrir la guía antes de que termine ese plazo, te pediremos que marques una casilla: solicitas que empiece su suministro y reconoces que, al empezar, pierdes el derecho de desistimiento. Te lo confirmamos por correo. Esto no afecta a tus derechos si la guía no funciona o no es conforme con lo contratado. Si compras el pack, desistes del pack entero, y la casilla se marca al abrir la primera guía. <a href="abrir.html?desistir">Desistir del contrato aquí</a></p>
     <div class="guias-grid">
 
       <!-- Tarjeta 1 -->
@@ -328,6 +343,26 @@ a:focus-visible, button:focus-visible {
       </article>
 
     </div>
+
+    <!-- Paquete: el ahorro es frente a comprarlas sueltas. El 01/02/2027 lo cambia valor.js. -->
+    <article class="guia-pack">
+      <img src="../guia_las-cuatro.webp" width="1007" height="1401" alt="Portadas de las cuatro guías interactivas: Mi cachorro muerde, Mi perro ladra a otros perros, Mi perro llora cuando me voy y Mi perro tiene miedo" loading="lazy">
+      <div>
+        <h3>Pack de 4 guías</h3>
+        <ul>
+          <li><h4>Mi cachorro muerde</h4><p>Un cachorro juega y explora con la boca. Verás qué puede haber detrás de cada mordisco, desde los dientes hasta el cansancio, y cómo darle herramientas para jugar sin hacer daño y calmarse. También, qué cuidar si hay niños en casa.</p></li>
+          <li><h4>Mi perro ladra a otros perros</h4><p>Puede ladrar por miedo, por ganas de llegar o porque ya no puede más. Aprenderás a leer lo que te dice su cuerpo y a ayudarlo en la calle, mientras desarrolla capacidades como frenar, esperar y descargar la tensión.</p></li>
+          <li><h4>Mi perro llora cuando me voy</h4><p>No es un capricho ni una venganza. Te ayuda a averiguar si puede ser ansiedad, aburrimiento u otra causa, a entender qué siente cuando te vas y a trabajar su gestión emocional para que aprenda a quedarse solo.</p></li>
+          <li><h4>Mi perro tiene miedo</h4><p>A los ruidos, a las visitas, a la calle o a los petardos. Verás cómo reconocer el miedo en las primeras señales, por qué acompañarlo no lo empeora y cómo darle herramientas para afrontar lo que le asusta, a su ritmo.</p></li>
+        </ul>
+        <p><span id="pack-ahorro">Llévate las cuatro y paga tres. Sueltas suman 23,60 €; juntas, <b>ahorras 5,90 €</b>.</span> Una sola compra y un solo correo para abrirlas todas.</p>
+        <p style="margin-top:12px"><b>Incluye las actualizaciones.</b> Cuando mejoremos alguna de las cuatro, verás la versión nueva en tu mismo enlace, sin pagar más.</p>
+        <div class="compra">
+          <span class="guia-valor">17,70 €</span>
+          <a class="btn btn--sm" href="https://buy.stripe.com/eVqfZgeKyedldhj7KPdQQ06" target="_blank" rel="noopener">Conseguir el pack</a>
+        </div>
+      </div>
+    </article>
   </div>
 </section>
 
